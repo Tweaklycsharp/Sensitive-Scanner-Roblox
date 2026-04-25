@@ -1,17 +1,17 @@
 -- ============================================================
---  SensitiveScanner — Plugin Roblox Studio v1.1.0
---  Patterns stricts — zéro faux positif
+--  SensitiveScanner — Roblox Studio Plugin v1.1.0
+--  Strict Patterns — Zero false positives
 -- ============================================================
 
 local PluginName = "SensitiveScanner"
 local VERSION    = "1.1.0"
 
--- ── Patterns stricts ────────────────────────────────────────
+-- ── Strict Patterns ────────────────────────────────────────
 local PATTERNS = {
 
-	-- ① Webhook Discord — URL complète
+	-- ① Discord Webhook — Full URL
 	{
-		label = "Webhook Discord",
+		label = "Discord Webhook",
 		color = Color3.fromRGB(255, 80, 80),
 		icon  = "🔴",
 		patterns = {
@@ -22,11 +22,11 @@ local PATTERNS = {
 		},
 	},
 
-	-- ② Token Bot Discord — format MTxxxxxxx.Gxxxxx.xxxxxxx
-	--    Commence obligatoirement par MT, Nj, OD, MjY, etc.
-	--    3 segments base64 séparés par des points, longueur réaliste
+	-- ② Discord Bot Token — format MTxxxxxxx.Gxxxxx.xxxxxxx
+	--    Must start with MT, Nj, OD, MjY, etc.
+	--    3 base64 segments separated by dots, realistic length
 	{
-		label = "Token Bot Discord",
+		label = "Discord Bot Token",
 		color = Color3.fromRGB(255, 165, 0),
 		icon  = "🟠",
 		patterns = {
@@ -35,10 +35,10 @@ local PATTERNS = {
 		},
 	},
 
-	-- ③ ID Discord snowflake dans une string (17-19 chiffres)
-	--    Précédé de = ou , ou ( pour éviter les gros nombres aléatoires
+	-- ③ Discord Snowflake ID in a string (17-19 digits)
+	--    Preceded by = or , or ( to avoid large random numbers
 	{
-		label = "ID Discord (snowflake)",
+		label = "Discord ID (snowflake)",
 		color = Color3.fromRGB(114, 137, 218),
 		icon  = "🔵",
 		patterns = {
@@ -46,9 +46,9 @@ local PATTERNS = {
 		},
 	},
 
-	-- ④ Clé API / Secret / Password — valeur hardcodée non vide
+	-- ④ API Key / Secret / Password — non-empty hardcoded value
 	{
-		label = "Clé API / Secret hardcodé",
+		label = "API Key / Hardcoded Secret",
 		color = Color3.fromRGB(255, 220, 50),
 		icon  = "🟡",
 		patterns = {
@@ -60,9 +60,9 @@ local PATTERNS = {
 		},
 	},
 
-	-- ⑤ Panel Admin — mots-clés spécifiques aux frameworks connus
+	-- ⑤ Admin Panel — specific keywords from known frameworks
 	{
-		label = "Panel Admin suspect",
+		label = "Suspect Admin Panel",
 		color = Color3.fromRGB(200, 50, 200),
 		icon  = "🟣",
 		patterns = {
@@ -74,9 +74,9 @@ local PATTERNS = {
 		},
 	},
 
-	-- ⑥ HttpService vers URL externe avec domaine hardcodé
+	-- ⑥ HttpService to external URL with hardcoded domain
 	{
-		label = "URL externe suspecte",
+		label = "Suspect External URL",
 		color = Color3.fromRGB(180, 100, 255),
 		icon  = "⚪",
 		patterns = {
@@ -87,12 +87,12 @@ local PATTERNS = {
 	},
 }
 
--- ── Ignorer les commentaires Lua ─────────────────────────────
+-- ── Ignore Lua Comments ─────────────────────────────
 local function isComment(line)
 	return line:match("^%s*%-%-") ~= nil
 end
 
--- ── Tous les scripts du projet ───────────────────────────────
+-- ── Get All Scripts in Project ───────────────────────────────
 local function getAllScripts()
 	local list = {}
 	local function rec(obj)
@@ -105,7 +105,7 @@ local function getAllScripts()
 	return list
 end
 
--- ── Chemin complet ───────────────────────────────────────────
+-- ── Get Full Hierarchy Path ───────────────────────────────────────────
 local function getPath(obj)
 	local parts, cur = {}, obj
 	while cur and cur ~= game do
@@ -115,7 +115,7 @@ local function getPath(obj)
 	return "game." .. table.concat(parts, ".")
 end
 
--- ── Scanner ──────────────────────────────────────────────────
+-- ── Scanner Logic ──────────────────────────────────────────────────
 local function scan()
 	local results, seen, scripts = {}, {}, getAllScripts()
 
@@ -159,7 +159,7 @@ end
 --  UI
 -- ════════════════════════════════════════════════════════════
 local toolbar = plugin:CreateToolbar(PluginName)
-local button  = toolbar:CreateButton("SensitiveScanner","Scanner les credentials","rbxassetid://10734934248")
+local button  = toolbar:CreateButton("SensitiveScanner","Scan for credentials","rbxassetid://10734934248")
 
 local widget = plugin:CreateDockWidgetPluginGui(PluginName,
 	DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Right,true,false,430,620,300,400))
@@ -183,19 +183,19 @@ local function mkLabel(txt,font,size,col,pos,sz,parent)
 end
 
 mkLabel("🔐 Sensitive Credentials Scanner",Enum.Font.GothamBold,15,Color3.fromRGB(220,220,240),UDim2.new(0,0,0,0),UDim2.new(1,0,0,28))
-mkLabel("Webhooks · IDs Discord · Tokens · Admin · Clés API",Enum.Font.Gotham,10,Color3.fromRGB(110,110,150),UDim2.new(0,0,0,30),UDim2.new(1,0,0,16))
+mkLabel("Webhooks · Discord IDs · Tokens · Admin · API Keys",Enum.Font.Gotham,10,Color3.fromRGB(110,110,150),UDim2.new(0,0,0,30),UDim2.new(1,0,0,16))
 
 local scanBtn=Instance.new("TextButton")
 scanBtn.Size,scanBtn.Position=UDim2.new(1,0,0,34),UDim2.new(0,0,0,52)
 scanBtn.BackgroundColor3,scanBtn.TextColor3=Color3.fromRGB(88,101,242),Color3.fromRGB(255,255,255)
-scanBtn.Font,scanBtn.TextSize,scanBtn.Text=Enum.Font.GothamBold,13,"▶  Lancer le scan"
+scanBtn.Font,scanBtn.TextSize,scanBtn.Text=Enum.Font.GothamBold,13,"▶  Run Scan"
 scanBtn.BorderSizePixel,scanBtn.AutoButtonColor=0,false
 scanBtn.Parent=root
 Instance.new("UICorner",scanBtn).CornerRadius=UDim.new(0,6)
 scanBtn.MouseEnter:Connect(function() scanBtn.BackgroundColor3=Color3.fromRGB(71,82,196) end)
 scanBtn.MouseLeave:Connect(function() scanBtn.BackgroundColor3=Color3.fromRGB(88,101,242) end)
 
-local counter=mkLabel("Aucun scan effectué.",Enum.Font.Gotham,10,Color3.fromRGB(150,150,185),UDim2.new(0,0,0,92),UDim2.new(1,0,0,18))
+local counter=mkLabel("No scan performed yet.",Enum.Font.Gotham,10,Color3.fromRGB(150,150,185),UDim2.new(0,0,0,92),UDim2.new(1,0,0,18))
 
 local sepLine=Instance.new("Frame",root)
 sepLine.Size,sepLine.Position=UDim2.new(1,0,0,1),UDim2.new(0,0,0,114)
@@ -237,13 +237,13 @@ local function makeCard(r,order)
 
 	row(r.icon.."  "..r.label,                         Enum.Font.GothamBold,11,r.color,                    1)
 	row("📁 "..r.path,                                  Enum.Font.Gotham,    10,Color3.fromRGB(145,145,185),2)
-	row("ligne "..r.line,                               Enum.Font.Gotham,    10,Color3.fromRGB(100,100,140),3)
+	row("line "..r.line,                               Enum.Font.Gotham,    10,Color3.fromRGB(100,100,140),3)
 	row(r.content:sub(1,88)..(#r.content>88 and "…"or""),Enum.Font.Code,    10,Color3.fromRGB(195,195,210),4)
 
 	local btn=Instance.new("TextButton",inner)
 	btn.Size,btn.BackgroundColor3=UDim2.new(0,155,0,20),Color3.fromRGB(36,36,52)
 	btn.TextColor3,btn.Font,btn.TextSize=Color3.fromRGB(165,165,210),Enum.Font.Gotham,10
-	btn.Text,btn.BorderSizePixel,btn.AutoButtonColor="→ Ouvrir le script",0,false
+	btn.Text,btn.BorderSizePixel,btn.AutoButtonColor="→ Open Script",0,false
 	btn.LayoutOrder=5
 	Instance.new("UICorner",btn).CornerRadius=UDim.new(0,4)
 	btn.MouseButton1Click:Connect(function()
@@ -261,27 +261,27 @@ local function clearScroll()
 end
 
 scanBtn.MouseButton1Click:Connect(function()
-	scanBtn.Text,scanBtn.BackgroundColor3="⏳ Scan en cours…",Color3.fromRGB(55,65,155)
-	counter.Text="Analyse en cours…"
+	scanBtn.Text,scanBtn.BackgroundColor3="⏳ Scanning...",Color3.fromRGB(55,65,155)
+	counter.Text="Analyzing scripts..."
 	clearScroll()
 	task.defer(function()
 		local res,total=scan()
 		clearScroll()
 		if #res==0 then
-			counter.Text="✅ Rien trouvé — "..total.." scripts analysés"
+			counter.Text="✅ Found nothing — "..total.." scripts analyzed"
 			local ok=Instance.new("TextLabel",scroll)
 			ok.Size,ok.BackgroundTransparency=UDim2.new(1,0,0,40),1
 			ok.TextColor3,ok.Font,ok.TextSize=Color3.fromRGB(100,210,130),Enum.Font.GothamBold,13
-			ok.Text="✅ Projet clean — aucun credential détecté"
+			ok.Text="✅ Project clean — no credentials detected"
 		else
-			counter.Text="⚠️  "..#res.." occurrence(s) — "..total.." scripts analysés"
+			counter.Text="⚠️  "..#res.." occurrence(s) found — "..total.." scripts analyzed"
 			for i,r in ipairs(res) do makeCard(r,i) end
 		end
-		scanBtn.Text,scanBtn.BackgroundColor3="▶  Relancer le scan",Color3.fromRGB(88,101,242)
+		scanBtn.Text,scanBtn.BackgroundColor3="▶  Restart Scan",Color3.fromRGB(88,101,242)
 	end)
 end)
 
 button.Click:Connect(function() widget.Enabled=not widget.Enabled end)
 widget:GetPropertyChangedSignal("Enabled"):Connect(function() button:SetActive(widget.Enabled) end)
 
-print("[SensitiveScanner] v"..VERSION.." chargé")
+print("[SensitiveScanner] v"..VERSION.." loaded")
